@@ -54,6 +54,11 @@ Start-Job -ScriptBlock $execAdapter -ArgumentList $PSScriptRoot, $timestamp, $lo
 
 Start-Job -ScriptBlock $execDemo -ArgumentList $PSScriptRoot, $timestamp, $logDir -Name Demo
 
+# Wait (max 30s) for the adapter to be up before starting the ping and the tests
+for ($i = 0; $i -lt 30 -and -not (Select-String "$logDir\sil-kit-adapter-tap_$timestamp.out" "Press CTRL + C" -SimpleMatch -Quiet -ErrorAction SilentlyContinue); $i++) {
+    Start-Sleep -Seconds 1
+}
+
 Start-Job -ScriptBlock $execPing -ArgumentList $PSScriptRoot, $timestamp, $logDir -Name PingCmd
 
 # Execute CANoe4SW_SE tests
